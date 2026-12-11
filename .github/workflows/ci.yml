@@ -283,7 +283,8 @@ jobs:
       # mensagem no console — log, info, warning ou error — durante o
       # carregamento + a navegação pelas 5 abas + responder um item do
       # checklist + calcular o simulador + abrir o plano. Os detalhes vão
-      # para console-findings.json (nunca para o log em claro — CWE-117).
+      # para o log numa única linha por achado, com as quebras de linha
+      # removidas (CWE-117); nada vai para arquivo.
       - name: Console silencioso (A39)
         env:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome

@@ -7,9 +7,12 @@
  * no carregamento E na interação básica: navegar pelas 5 abas, responder
  * um item do checklist, calcular o simulador e exportar o plano.
  * Sai com código 1 e a contagem se houver qualquer mensagem; os detalhes
- * vão para `console-findings.json` (nunca para o log em claro — o texto vem
- * da página, fora do controle do script, e imprimi-lo no log permitiria
- * forjar linhas de log, CWE-117 / CodeQL js/log-injection).
+ * vão para o log em claro, numa única linha por achado e com as quebras de
+ * linha removidas no registrar() — o texto vem da página, fora do controle
+ * do script, e imprimi-lo sem sanitizar permitiria forjar linhas de log
+ * (CWE-117 / CodeQL js/log-injection). NADA vai para arquivo: escrever o
+ * texto da página em console-findings.json gerava CodeQL
+ * js/http-to-file-access #7 (11/12/2026) — o arquivo foi removido.
  *
  * Uso:
  *   node scripts/console-check.mjs [url] [timeoutMs]
@@ -19,7 +22,7 @@
  * chromium_headless_shell do cache do Playwright.
  */
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -225,13 +228,18 @@ try {
 
 if (achados.length > 0) {
   // CWE-117 (CodeQL js/log-injection #6): os achados contêm texto do console
-  // da página (fora do controle do script). Eles NUNCA vão para o log em
-  // claro — vão para console-findings.json, onde o JSON escapa as quebras de
-  // linha, e o log recebe só a contagem (número, sem conteúdo controlado
-  // pela página). A sanitização no registrar() continua como defesa em
-  // profundidade, mas o fluxo para o log não existe mais.
-  writeFileSync("console-findings.json", `${JSON.stringify(achados, null, 2)}\n`, "utf-8");
-  console.error(`CONSOLE NÃO SILENCIOSO (${achados.length} ${achados.length === 1 ? "mensagem" : "mensagens"}) — detalhes em console-findings.json`);
+  // da página (fora do controle do script), mas o registrar() já removeu as
+  // quebras de linha e cada achado vai para o log numa única linha, truncado
+  // a 500 caracteres — ninguém forja linhas de log. NADA vai para arquivo:
+  // escrever o texto da página em console-findings.json gerava CodeQL
+  // js/http-to-file-access #7 (11/12/2026).
+  for (const achado of achados.slice(0, 20)) {
+    console.error(`ACHADO: ${achado.slice(0, 500)}`);
+  }
+  if (achados.length > 20) {
+    console.error(`... e mais ${achados.length - 20} achado(s)`);
+  }
+  console.error(`CONSOLE NÃO SILENCIOSO (${achados.length} ${achados.length === 1 ? "mensagem" : "mensagens"})`);
   codigoSaida = 1;
 } else if (codigoSaida === 0) {
   console.log(`console silencioso: 0 mensagens em ${urlFinal} (carregamento + 5 abas + checklist + simulador + plano)`);
