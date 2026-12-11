@@ -89,7 +89,11 @@ async function garantirServidor() {
 
 const achados = [];
 const vistos = new Set();
+// CWE-117 (CodeQL js/log-injection #6): o texto vem do console da página
+// (conteúdo do site, fora do controle do script) — quebras de linha são
+// removidas antes de ir para o log, para ninguém forjar linhas de log.
 function registrar(origem, texto) {
+  texto = String(texto).replace(/[\r\n]/g, " ");
   const chave = `${origem}|${texto}`;
   if (vistos.has(chave)) return;
   vistos.add(chave);
