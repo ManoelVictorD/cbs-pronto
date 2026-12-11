@@ -1,0 +1,4 @@
+Contact: https://github.com/ManoelVictorD/cbs-pronto/security/advisories/new
+Expires: 2027-12-11T00:00:00.000Z
+Preferred-Languages: pt-BR
+Policy: https://github.com/ManoelVictorD/cbs-pronto/blob/main/SECURITY.md

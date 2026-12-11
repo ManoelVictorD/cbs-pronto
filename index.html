@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBS Pronto — Diagnóstico de prontidão CBS/IBS para 01/01/2027</title>
+<meta name="description" content="Diagnóstico gratuito de prontidão para a CBS/IBS: checklist por área, nota de 0 a 100, plano de ação com prazos e responsáveis, calendário 2027 e simulador do impacto no preço. Tudo local, sem cadastro.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="frame-buster.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-interno">
+    <div>
+      <p class="marca">CBS Pronto</p>
+      <h1>Minha empresa está pronta para a CBS?</h1>
+      <p class="subtitulo">A CBS passa a ser cobrada em <strong>01/01/2027</strong> e 48,8% das empresas obrigadas erram o destaque na nota. Responda ao checklist, veja sua nota de prontidão e receba o plano com prazos e responsáveis — tudo no seu navegador, sem cadastro e sem enviar nenhum dado.</p>
+    </div>
+    <aside class="contagem" aria-label="Contagem para o início da cobrança da CBS">
+      <p class="contagem-numero" id="dias-restantes">—</p>
+      <p class="contagem-rotulo">dias para 01/01/2027</p>
+      <p class="contagem-fonte">Regulamento alterado em 02/12/2026 (Decreto 13.194/2026). Ver aba Fontes.</p>
+    </aside>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="cartao empresa" aria-label="Identificação da empresa">
+    <label for="nome-empresa">Empresa (opcional, fica só neste navegador)</label>
+    <input id="nome-empresa" type="text" maxlength="120" autocomplete="organization" placeholder="Ex.: Padaria do Zé — Lucro Presumido">
+    <p class="ajuda">O nome aparece no plano exportado. Nada é enviado a nenhum servidor: os dados ficam no armazenamento local do seu navegador.</p>
+  </section>
+
+  <nav class="abas" aria-label="Seções do diagnóstico">
+    <button type="button" class="aba ativa" data-aba="diagnostico" aria-current="page">Diagnóstico</button>
+    <button type="button" class="aba" data-aba="plano">Plano de ação</button>
+    <button type="button" class="aba" data-aba="simulador">Simulador de preço</button>
+    <button type="button" class="aba" data-aba="calendario">Calendário 2027</button>
+    <button type="button" class="aba" data-aba="fontes">Fontes e regras</button>
+  </nav>
+
+  <section id="aba-diagnostico" class="painel ativo" aria-label="Diagnóstico">
+    <div class="placar" id="placar">
+      <div class="placar-nota">
+        <p class="placar-numero" id="nota-numero">0</p>
+        <p class="placar-maximo">de 100</p>
+        <p class="placar-faixa" id="nota-faixa">Comece o checklist</p>
+      </div>
+      <div class="placar-detalhe">
+        <p id="nota-descricao">Responda aos itens abaixo. "Feito" vale 1, "em andamento" vale meio, "não iniciado" vale 0 e "não se aplica" sai do cálculo.</p>
+        <div class="barra" role="img" aria-label="Barra da nota de prontidão"><span id="barra-preenchimento"></span></div>
+        <p class="placar-resumo" id="placar-resumo">0 de 0 itens respondidos</p>
+        <div class="placar-acoes">
+          <button type="button" id="btn-marcar-tudo" class="botao secundario">Marcar tudo como feito (teste)</button>
+          <button type="button" id="btn-limpar" class="botao fantasma">Limpar respostas</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="areas"></div>
+  </section>
+
+  <section id="aba-plano" class="painel" aria-label="Plano de ação" hidden>
+    <h2>Plano de ação</h2>
+    <p class="intro">Só o que falta fazer, na ordem do prazo — primeiro o que vence antes. Cada item traz prazo, responsável sugerido e a fonte da regra.</p>
+    <p id="plano-resumo" class="plano-resumo"></p>
+    <ol id="plano-lista" class="plano-lista"></ol>
+    <p id="plano-vazio" class="plano-vazio" hidden>Parabéns: não há item pendente. Se algum item foi marcado como "não se aplica" por engano, revise-o no Diagnóstico.</p>
+    <div class="placar-acoes">
+      <button type="button" id="btn-exportar" class="botao">Exportar plano (.txt)</button>
+      <button type="button" id="btn-imprimir" class="botao secundario">Imprimir / salvar PDF</button>
+    </div>
+  </section>
+
+  <section id="aba-simulador" class="painel" aria-label="Simulador de preço" hidden>
+    <h2>Simulador do impacto no preço</h2>
+    <p class="intro">Quanto o preço precisa mudar para manter a mesma base líquida (o valor sem tributo) quando o PIS/Cofins sair e a CBS entrar. É uma estimativa educativa — não considera créditos, diferimento nem regimes específicos além da redução escolhida. Confirme o preço final com o seu contador.</p>
+    <form id="form-simulador" class="form-simulador" novalidate>
+      <div class="campo">
+        <label for="sim-preco">Preço de venda hoje (R$)</label>
+        <input id="sim-preco" inputmode="decimal" value="100" required>
+      </div>
+      <div class="campo">
+        <label for="sim-pis">PIS/Cofins embutido hoje (%)</label>
+        <input id="sim-pis" inputmode="decimal" value="9,25" required>
+        <p class="ajuda">9,25% é o não cumulativo (Lucro Real); 3,65% é o cumulativo (Lucro Presumido).</p>
+      </div>
+      <div class="campo">
+        <label for="sim-icms">ICMS/ISS embutido hoje (%)</label>
+        <input id="sim-icms" inputmode="decimal" value="18" required>
+      </div>
+      <div class="campo">
+        <label for="sim-cbs">CBS efetiva de 2027 (%)</label>
+        <input id="sim-cbs" inputmode="decimal" value="11,2" required>
+        <p class="ajuda">11,2% = referência de 11,3% calculada pelo TCU menos 0,1 p.p. <strong>A confirmar</strong> pelo Senado até 15/12/2026.</p>
+      </div>
+      <div class="campo">
+        <label for="sim-ibs">IBS de 2027 (%)</label>
+        <input id="sim-ibs" inputmode="decimal" value="0,1" required>
+      </div>
+      <div class="campo">
+        <label for="sim-reducao">Regime / redução</label>
+        <select id="sim-reducao"></select>
+      </div>
+      <div class="campo">
+        <label for="sim-is">Imposto Seletivo (%) — 0 se não se aplica</label>
+        <input id="sim-is" inputmode="decimal" value="0" required>
+      </div>
+      <p class="erro" id="sim-erro" role="alert" hidden></p>
+      <button type="submit" class="botao">Calcular</button>
+    </form>
+    <div id="sim-resultado" class="resultado" hidden>
+      <dl>
+        <div><dt>Preço hoje</dt><dd id="res-preco">—</dd></div>
+        <div><dt>Base líquida (valor sem tributo)</dt><dd id="res-base">—</dd></div>
+        <div><dt>Carga atual (PIS/Cofins + ICMS/ISS)</dt><dd id="res-carga-atual">—</dd></div>
+        <div><dt>Carga nova (CBS + IBS + IS)</dt><dd id="res-carga-nova">—</dd></div>
+        <div><dt>Preço em 2027 (mesma base líquida)</dt><dd id="res-preco-novo">—</dd></div>
+        <div><dt>Variação</dt><dd id="res-variacao">—</dd></div>
+      </dl>
+      <p id="res-frase" class="res-frase"></p>
+      <p class="ajuda">Se o preço não mudar, a base líquida cai para <strong id="res-base-fixa">—</strong> (perda de <strong id="res-perda">—</strong> por unidade). Simulação com os parâmetros acima; alíquota da CBS a confirmar pelo Senado.</p>
+    </div>
+  </section>
+
+  <section id="aba-calendario" class="painel" aria-label="Calendário 2027" hidden>
+    <h2>Calendário da transição</h2>
+    <p class="intro">Os marcos que já aconteceram e os que vêm por aí, cada um com a fonte. O que está "a confirmar" ou "a verificar" está marcado como tal — não é tratado como certo.</p>
+    <ol id="calendario-lista" class="calendario"></ol>
+  </section>
+
+  <section id="aba-fontes" class="painel" aria-label="Fontes e regras" hidden>
+    <h2>Fontes e regras</h2>
+    <p class="intro">Cada regra deste diagnóstico cita a norma e a data. Nada aqui é número inventado: o que não foi possível verificar está marcado "a verificar" e não é afirmado como certo. Verificado em 11/12/2026.</p>
+    <ul id="fontes-lista" class="fontes"></ul>
+    <h3>O que este app não é</h3>
+    <p>Este app não é consultoria tributária e não substitui o seu contador. As alíquotas de 2027 dependem de atos que ainda podem sair (a alíquota de referência da CBS ainda será fixada pelo Senado). Use o diagnóstico para organizar o trabalho e leve o plano ao contador antes de decidir preço ou apuração.</p>
+    <h3>Privacidade</h3>
+    <p>As respostas ficam no armazenamento local do seu navegador. Nenhum dado é enviado a servidor algum — o app não tem back-end, analytics nem cookies de rastreamento.</p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>CBS Pronto</strong> — diagnóstico de prontidão CBS/IBS. Código aberto (MIT). Dados verificados em 11/12/2026; as normas podem mudar — confira sempre a versão vigente no portal da Receita Federal e do CGIBS antes de decidir.</p>
+  <p><a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/ManoelVictorD/cbs-pronto">Código-fonte no GitHub</a></p>
+</footer>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

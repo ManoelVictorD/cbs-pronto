@@ -1,0 +1,61 @@
+# Modelo de Ameaças — cbs-pronto
+
+> Site estático, zero dependências, zero back-end, zero dados enviados.
+> O modelo de ameaças é proporcional a essa superfície — pequena, mas tratada com o mesmo rigor.
+
+## Ativos ("joias da coroa")
+
+| Ativo | Valor | Onde vive |
+|---|---|---|
+| Conteúdo fiscal correto (regras, alíquotas, prazos) | Alto — dado errado aqui faz a empresa decidir errado | `src/data.js` (versionado) |
+| Respostas do usuário (diagnóstico da empresa) | Médio — revela a situação fiscal de uma empresa | Só no `localStorage` do navegador do usuário |
+| Reputação do repositório (portfólio do autor) | Alto — é o portfólio público de quem se posiciona em Cybersecurity | GitHub |
+
+## Atores e vetores
+
+| Ator | Vetor | Controle |
+|---|---|---|
+| Atacante web | XSS via entrada do usuário (nome da empresa, valores do simulador) | `textContent` em todo texto de usuário (nunca `innerHTML`); validação de entradas (`src/lib/validate.mjs`); CSP `script-src 'self'` sem `unsafe-inline` |
+| Atacante web | Clickjacking (site embutido em iframe) | Frame-buster em `frame-buster.js` (o Pages não permite header; `frame-ancestors` na meta seria ignorado e geraria mensagem no console — A39) |
+| Atacante web | Dependência externa comprometida (CDN, fonte) | Não há nenhuma: zero dependências, zero CDN, zero fonte externa; CSP `connect-src 'none'` |
+| Atacante de supply-chain | Pacote malicioso / versão comprometida | Zero dependências npm — não há o que envenenar; `actions.lock` + SHA pin em todo workflow; Socket.dev no CI |
+| Atacante de supply-chain | Action de CI comprometida (tag mutável) | Todas as Actions fixadas por SHA (A17); `actions.lock` verificado no CI; zizmor audita os workflows |
+| Atacante de supply-chain | Texto não confiável em workflow (issue/PR) | Nenhum workflow passa texto de issue/PR para shell ou agente com credencial (A34); `persist-credentials: false` em todos os checkouts |
+| Editor mal-intencionado | Dado fiscal errado no conteúdo (alíquota, prazo) | Cada regra cita fonte + data em `src/data.js`; status explícito (confirmado / a confirmar / a verificar); teste de integridade dos dados (`tests/data.test.mjs`) |
+| Usuário | Dado inconsistente (localStorage corrompido, valor absurdo) | Validação de tudo que vem do `localStorage` (`validarRespostas`); valores fora da faixa rejeitados; o app nunca quebra por dado ruim (A10) |
+| Operador | Push com segredo ou com CI vermelho | Gitleaks + TruffleHog no CI; secret scanning + push protection; branch protection por status checks; pre-commit com Gitleaks (A45) |
+
+## O que NÃO é ameaça aqui (decisões registradas)
+
+- **Não há autenticação nem autorização** — não há usuário, conta ou dado de terceiros no servidor. Não há o que autenticar (B1/B2/B9 N/A — sem back-end).
+- **Não há upload de arquivo** (B11 N/A), **pagamento** (B13 N/A), **banco de dados** (B12 N/A) nem **LGPD de tratamento** (B7 N/A — o projeto não trata dado pessoal de ninguém; o dado do usuário nunca sai da máquina dele).
+- **Não há PWA/service worker** — o app é uma página estática; nada é cacheado além do que o navegador já faz (A29 N/A).
+- **Sem modelo de ML** (A48 N/A). **Sem container** (A24 N/A). **Sem domínio próprio** (A27 N/A — o site vive em `manoelvictord.github.io`).
+
+## Riscos aceitos e registrados (nenhum é "exceção" — são decisões com motivo)
+
+1. **Headers de segurança no Pages.** O GitHub Pages não permite headers customizados: não há HSTS, `X-Frame-Options` nem CSP por header. Compensação: CSP via `<meta>`, frame-buster em JS e zero dependência externa (A7 N/A com compensação registrada).
+2. **Alíquota da CBS a confirmar.** A referência de 11,3% (TCU) ainda depende do Senado. O app mostra 11,2% como padrão **marcado como "a confirmar"** e permite alterar o valor no simulador — nunca afirma o número como definitivo.
+3. **2ª versão do regulamento pendente.** Marcada "a verificar" no app e no README; o acompanhamento é item do próprio checklist (g03).
+4. **Canary token (A49, P2).** Não plantada nesta versão: o repo não tem URL de monitoramento configurada; o monitoramento é o workflow de uptime (A28) + alertas do GitHub. A canary entra quando houver um canal de alerta dedicado.
+
+## Controles por camada (resumo da baseline aplicada)
+
+Seção 1 (todos os projetos): A1 Gitleaks, A2 auditoria, A3 Semgrep/CodeQL, A4 Dependabot, A5 secret scanning, A6 HTTPS, A7 CSP+frame-buster, A8/A9/A10 validação e resiliência, A11 logs sem dados, A12 CI verde, A13 README+SECURITY, A14 sem EOL, A15 branch protection, A16 dependency review, A17 SHA pins, A18 Scorecard, A19 SARIF+security-extended, A20 N/A (sem servidor — timeout/limite não se aplicam a página estática), A21 teste adversário (`docs/TESTE-ADVERSARIO.md`), A22 resiliência, A23 permissões mínimas, A25 SBOM (CycloneDX, zero dependências), A26 plano de incidente, A28 uptime, A30 OWASP Top 10:2025 mapeado abaixo, A32 Node 24.24.0 pinado, A34 lockfile+zizmor, A35 N/A (sem bot com escrita), A36 zero dependências + Socket, A39 console silencioso verificado com interação real, A42 TruffleHog, A43 ZAP, A44 reporte privado, A45 pre-commit, A46 fuzz com sementes nos testes, A47 Socket, A49 ver item 4 acima, A50 security.txt, A51 trava do Gitleaks. A29, A31, A37, A38, A40, A41 são de ambiente/operador, fora do código do repo — o ambiente é verificado pelo cron diário do operador.
+
+## Mapa OWASP Top 10:2025 (A30)
+
+| Categoria | Aplicação neste projeto |
+|---|---|
+| A01 Broken Access Control | N/A — sem recursos protegidos; todo conteúdo é público por desenho |
+| A02 Security Misconfiguration | CSP restritiva, sem `unsafe-inline`, sem dependência externa; workflows com permissões mínimas |
+| A03 Supply Chain Failures | Zero dependências; Actions por SHA; lockfile; Socket.dev |
+| A04 Cryptographic Failures | N/A — sem dado sensível em trânsito ou repouso no projeto |
+| A05 Injection | `textContent` sempre; validação de entradas; sem `eval`, sem SQL |
+| A06 Insecure Design | Dado fiscal com fonte+data e status; nada afirmado sem verificação |
+| A07 Authentication Failures | N/A — sem autenticação |
+| A08 Software/Data Integrity | SBOM; build reproduzível por script (`scripts/build.mjs`); sem artefato binário |
+| A09 Logging/Alerting Failures | Sem logs com dados; uptime monitorado; alertas do GitHub |
+| A10 Exceptional Conditions | Falha fechada: dado inválido é rejeitado, nunca executado; erro tratado sem vazar detalhe |
+
+**Regra de falha fechada:** erro em validação ou em leitura do `localStorage` resulta em valor seguro padrão — nunca em liberação ou execução.
