@@ -37,7 +37,7 @@
 1. **Headers de segurança no Pages.** O GitHub Pages não permite headers customizados: não há HSTS, `X-Frame-Options` nem CSP por header. Compensação: CSP via `<meta>`, frame-buster em JS e zero dependência externa (A7 N/A com compensação registrada).
 2. **Alíquota da CBS a confirmar.** A referência de 11,3% (TCU) ainda depende do Senado. O app mostra 11,2% como padrão **marcado como "a confirmar"** e permite alterar o valor no simulador — nunca afirma o número como definitivo.
 3. **2ª versão do regulamento pendente.** Marcada "a verificar" no app e no README; o acompanhamento é item do próprio checklist (g03).
-4. **Canary token (A49, P2).** Não plantada nesta versão: o repo não tem URL de monitoramento configurada; o monitoramento é o workflow de uptime (A28) + alertas do GitHub. A canary entra quando houver um canal de alerta dedicado.
+4. **Canary token (A49).** PLANTADA 11/12 — URL: https://canarytokens.com/tags/s3nvo9zdhzm2z24wvb68n2glb/contact.php, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se a URL for acessada, um alerta vai para o e-mail de monitoramento.
 
 ## Controles por camada (resumo da baseline aplicada)
 

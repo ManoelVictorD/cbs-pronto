@@ -69,6 +69,7 @@ Não é consultoria tributária e não substitui o seu contador. As alíquotas d
 - CI com Gitleaks (histórico completo + trava A51), TruffleHog com verificação de validade, auditoria de dependências, Trivy, Semgrep + CodeQL (`security-extended`) com SARIF, ZAP DAST semanal contra o site ao vivo, Socket.dev, OSSF Scorecard e `actions.lock` verificado.
 - CSP restritiva via `<meta>` (sem `frame-ancestors` — diretiva que só vale por header; a proteção de framing é o frame-buster em JS), console do navegador totalmente silencioso (verificado de verdade, com interação, em Chromium headless).
 - Detalhes em `SECURITY.md` e `THREAT-MODEL.md`; resposta a incidente em `docs/INCIDENT-RESPONSE.md`.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/tags/s3nvo9zdhzm2z24wvb68n2glb/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Desenvolvimento
 
