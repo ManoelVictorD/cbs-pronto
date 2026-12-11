@@ -43,7 +43,9 @@ function carregarRespostas() {
   try {
     const bruto = localStorage.getItem(CHAVE_RESPOSTAS);
     if (!bruto) return {};
-    const { valido, respostas } = validarRespostas(JSON.parse(bruto));
+    // A21 11/12/2026: só ids de ITENS entram — "constructor"/"prototype"
+    // vindos do localStorage são rejeitados.
+    const { valido, respostas } = validarRespostas(JSON.parse(bruto), ITENS.map((i) => i.id));
     if (!valido) return respostas;
     return respostas;
   } catch {

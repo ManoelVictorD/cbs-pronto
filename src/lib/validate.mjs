@@ -4,17 +4,28 @@
  * Toda entrada externa (respostas do checklist vindas do localStorage,
  * números do simulador, datas) é validada antes de usar. Dado inválido
  * nunca quebra o app: é rejeitado e substituído por um valor seguro.
+ *
+ * A21 (passada 4, 11/12/2026): a chave da resposta tem que ser um id de
+ * ITENS — o regex /^[a-z0-9]+$/ sozinho aceitava "constructor",
+ * "toString" e "prototype" (dado de localStorage). A allowlist vem do
+ * chamador (app.js passa os ids de ITENS); sem ela, vale só o formato.
  */
 
-export function validarRespostas(valor) {
+export function validarRespostas(valor, idsValidos) {
   if (valor === null || typeof valor !== "object" || Array.isArray(valor)) {
     return { valido: false, respostas: {}, rejeitados: ["raiz"] };
   }
   const validos = new Set(["feito", "andamento", "pendente", "na"]);
+  const permitidos = idsValidos ? new Set(idsValidos) : null;
   const respostas = {};
   const rejeitados = [];
   for (const [chave, status] of Object.entries(valor)) {
-    if (typeof chave !== "string" || chave.length > 12 || !/^[a-z0-9]+$/.test(chave)) {
+    if (
+      typeof chave !== "string" ||
+      chave.length > 12 ||
+      !/^[a-z0-9]+$/.test(chave) ||
+      (permitidos !== null && !permitidos.has(chave))
+    ) {
       rejeitados.push(String(chave));
       continue;
     }

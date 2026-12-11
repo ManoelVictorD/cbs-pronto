@@ -14,6 +14,16 @@ test("respostas válidas passam; status/chave inválidos são rejeitados sem que
   assert.ok(ruim.rejeitados.includes("f03"));
 });
 
+test("com a allowlist de ITENS, 'constructor'/'prototype' são rejeitados (A21 11/12/2026)", () => {
+  const ids = ITENS.map((i) => i.id);
+  const r = validarRespostas({ f01: "feito", constructor: "feito", prototype: "na", toString: "feito" }, ids);
+  assert.equal(r.valido, false);
+  assert.deepEqual(r.respostas, { f01: "feito" });
+  assert.ok(r.rejeitados.includes("constructor"));
+  assert.ok(r.rejeitados.includes("prototype"));
+  assert.ok(r.rejeitados.includes("toString"));
+});
+
 test("raiz inválida (null, array, string) vira objeto vazio", () => {
   for (const valor of [null, [], "feito", 42]) {
     const r = validarRespostas(valor);
