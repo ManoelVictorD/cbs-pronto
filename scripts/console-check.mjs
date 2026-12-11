@@ -6,7 +6,10 @@
  * (log, info, warning, error), exceção não tratada e falha de rede —
  * no carregamento E na interação básica: navegar pelas 5 abas, responder
  * um item do checklist, calcular o simulador e exportar o plano.
- * Sai com código 1 e a lista completa se houver qualquer mensagem.
+ * Sai com código 1 e a contagem se houver qualquer mensagem; os detalhes
+ * vão para `console-findings.json` (nunca para o log em claro — o texto vem
+ * da página, fora do controle do script, e imprimi-lo no log permitiria
+ * forjar linhas de log, CWE-117 / CodeQL js/log-injection).
  *
  * Uso:
  *   node scripts/console-check.mjs [url] [timeoutMs]
@@ -16,7 +19,7 @@
  * chromium_headless_shell do cache do Playwright.
  */
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -221,8 +224,14 @@ try {
 }
 
 if (achados.length > 0) {
-  console.error(`CONSOLE NÃO SILENCIOSO (${achados.length} ${achados.length === 1 ? "mensagem" : "mensagens"}):`);
-  for (const achado of achados) console.error(`- ${achado}`);
+  // CWE-117 (CodeQL js/log-injection #6): os achados contêm texto do console
+  // da página (fora do controle do script). Eles NUNCA vão para o log em
+  // claro — vão para console-findings.json, onde o JSON escapa as quebras de
+  // linha, e o log recebe só a contagem (número, sem conteúdo controlado
+  // pela página). A sanitização no registrar() continua como defesa em
+  // profundidade, mas o fluxo para o log não existe mais.
+  writeFileSync("console-findings.json", `${JSON.stringify(achados, null, 2)}\n`, "utf-8");
+  console.error(`CONSOLE NÃO SILENCIOSO (${achados.length} ${achados.length === 1 ? "mensagem" : "mensagens"}) — detalhes em console-findings.json`);
   codigoSaida = 1;
 } else if (codigoSaida === 0) {
   console.log(`console silencioso: 0 mensagens em ${urlFinal} (carregamento + 5 abas + checklist + simulador + plano)`);

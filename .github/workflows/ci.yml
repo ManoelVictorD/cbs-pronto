@@ -279,10 +279,11 @@ jobs:
       - name: Build (site estático)
         run: npm run build
 
-      # O script falha (exit 1) com a lista completa se houver qualquer
+      # O script falha (exit 1) com a contagem se houver qualquer
       # mensagem no console — log, info, warning ou error — durante o
       # carregamento + a navegação pelas 5 abas + responder um item do
-      # checklist + calcular o simulador + abrir o plano.
+      # checklist + calcular o simulador + abrir o plano. Os detalhes vão
+      # para console-findings.json (nunca para o log em claro — CWE-117).
       - name: Console silencioso (A39)
         env:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
