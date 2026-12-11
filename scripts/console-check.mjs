@@ -227,14 +227,18 @@ try {
 }
 
 if (achados.length > 0) {
-  // CWE-117 (CodeQL js/log-injection #6): os achados contêm texto do console
-  // da página (fora do controle do script), mas o registrar() já removeu as
-  // quebras de linha e cada achado vai para o log numa única linha, truncado
-  // a 500 caracteres — ninguém forja linhas de log. NADA vai para arquivo:
-  // escrever o texto da página em console-findings.json gerava CodeQL
-  // js/http-to-file-access #7 (11/12/2026).
+  // CWE-117 (CodeQL js/log-injection #6/#8): os achados contêm texto do
+  // console da página (fora do controle do script). O registrar() já remove
+  // as quebras de linha, e a sanitização é repetida AQUI, junto ao sink —
+  // o CodeQL não carrega a sanitização do registrar() através do array
+  // (o #8 abriu na linha do console.error mesmo com o texto sanitizado).
+  // Cada achado vai para o log numa única linha, truncado a 500 caracteres
+  // — ninguém forja linhas de log. NADA vai para arquivo: escrever o texto
+  // da página em console-findings.json gerava CodeQL js/http-to-file-access
+  // #7 (11/12/2026).
   for (const achado of achados.slice(0, 20)) {
-    console.error(`ACHADO: ${achado.slice(0, 500)}`);
+    const seguro = String(achado).replace(/[\r\n]/g, " ").slice(0, 500);
+    console.error(`ACHADO: ${seguro}`);
   }
   if (achados.length > 20) {
     console.error(`... e mais ${achados.length - 20} achado(s)`);
