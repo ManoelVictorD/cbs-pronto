@@ -44,12 +44,20 @@ function encontrarChromium() {
 
 const url = process.argv[2] ?? "http://127.0.0.1:43211/";
 const timeoutMs = Number(process.argv[3] || 45000);
+const ehLocal = (() => {
+  try {
+    const h = new URL(url).hostname;
+    return h === "127.0.0.1" || h === "localhost";
+  } catch {
+    return false;
+  }
+})();
 // Portas únicas por execução: nunca colidir com outro builder nem com
-// um resto de execução anterior.
+// um resto de execução anterior. Só valem para URL local.
 const portaServidor = String(43200 + Math.floor(Math.random() * 90));
 const portaDebug = 9400 + Math.floor(Math.random() * 90);
 const urlEfetiva = new URL(url);
-urlEfetiva.port = portaServidor;
+if (ehLocal) urlEfetiva.port = portaServidor;
 const urlFinal = urlEfetiva.toString();
 const executavel = encontrarChromium();
 if (!executavel) {
@@ -61,6 +69,7 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let servidor = null;
 async function garantirServidor() {
+  if (!ehLocal) return; // URL remota: nada a subir localmente
   // O servidor sempre sobe nesta execução, na porta única — nunca reusa
   // um servidor alheio que esteja ouvindo na porta padrão.
   servidor = spawn(process.execPath, ["scripts/serve.mjs", portaServidor], {
@@ -168,10 +177,16 @@ try {
   await enviar("Page.enable");
   await enviar("Log.enable");
   await enviar("Network.enable");
-  await esperar(2500);
 
   // O app renderizou? (o checklist é montado por JS no carregamento)
-  const itens = await avaliar("document.querySelectorAll('.item').length");
+  // Aguarda com polling até o timeout: em URL remota o primeiro
+  // carregamento (rede fria) pode levar mais que o sono fixo antigo.
+  let itens = 0;
+  for (let i = 0; i < Math.max(1, Math.floor(timeoutMs / 500)); i++) {
+    itens = await avaliar("document.querySelectorAll('.item').length");
+    if (itens === 23) break;
+    await esperar(500);
+  }
   if (itens !== 23) throw new Error(`checklist incompleto no DOM: ${itens} itens (esperados 23)`);
   const titulo = await avaliar("document.querySelector('h1').textContent");
   if (!titulo.includes("CBS")) throw new Error("h1 inesperado");
