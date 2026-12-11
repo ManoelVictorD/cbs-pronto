@@ -95,15 +95,20 @@ async function garantirServidor() {
 
 const achados = [];
 const vistos = new Set();
-// CWE-117 (CodeQL js/log-injection #6): o texto vem do console da página
+// CWE-117 (CodeQL js/log-injection #6/#8/#9): o texto vem do console da página
 // (conteúdo do site, fora do controle do script) — quebras de linha são
 // removidas antes de ir para o log, para ninguém forjar linhas de log.
+// Os achados são guardados como OBJETOS {origem, texto} (nunca string solta
+// em array) e o log lê a propriedade — o padrão dos console-checks da
+// agua-justa e da brecha-72h, que o CodeQL aceita. A tentativa anterior
+// (string em array + segundo replace junto ao sink, #9) não foi aceita:
+// o CodeQL não carrega a sanitização através do array de strings.
 function registrar(origem, texto) {
-  texto = String(texto).replace(/[\r\n]/g, " ");
+  texto = String(texto).replace(/[\r\n]/g, " ").slice(0, 500);
   const chave = `${origem}|${texto}`;
   if (vistos.has(chave)) return;
   vistos.add(chave);
-  achados.push(`[${origem}] ${texto}`);
+  achados.push({ origem, texto });
 }
 
 let chrome = null;
@@ -227,18 +232,14 @@ try {
 }
 
 if (achados.length > 0) {
-  // CWE-117 (CodeQL js/log-injection #6/#8): os achados contêm texto do
-  // console da página (fora do controle do script). O registrar() já remove
-  // as quebras de linha, e a sanitização é repetida AQUI, junto ao sink —
-  // o CodeQL não carrega a sanitização do registrar() através do array
-  // (o #8 abriu na linha do console.error mesmo com o texto sanitizado).
-  // Cada achado vai para o log numa única linha, truncado a 500 caracteres
-  // — ninguém forja linhas de log. NADA vai para arquivo: escrever o texto
-  // da página em console-findings.json gerava CodeQL js/http-to-file-access
-  // #7 (11/12/2026).
-  for (const achado of achados.slice(0, 20)) {
-    const seguro = String(achado).replace(/[\r\n]/g, " ").slice(0, 500);
-    console.error(`ACHADO: ${seguro}`);
+  // CWE-117 (CodeQL js/log-injection #6/#8/#9): os achados contêm texto do
+  // console da página, mas o registrar() já removeu as quebras de linha e
+  // truncou a 500 caracteres; o log lê a propriedade do objeto, sem nova
+  // manipulação da string junto ao sink (padrão agua-justa/brecha-72h).
+  // NADA vai para arquivo: escrever o texto da página em
+  // console-findings.json gerava CodeQL js/http-to-file-access #7 (11/12/2026).
+  for (const a of achados.slice(0, 20)) {
+    console.error(`ACHADO: [${a.origem}] ${a.texto}`);
   }
   if (achados.length > 20) {
     console.error(`... e mais ${achados.length - 20} achado(s)`);
