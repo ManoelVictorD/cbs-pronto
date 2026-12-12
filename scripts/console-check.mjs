@@ -108,12 +108,12 @@ function registrar(origem, texto) {
   // replace é a última operação sobre a string (#10, 12/12/2026 — com
   // .slice() depois do replace o alerta reabriu). Origem também sanitizada:
   // ela carrega tipo/level vindos da página.
-  origem = String(origem).slice(0, 80).replace(/[\r\n]/g, " ");
-  texto = String(texto).slice(0, 500).replace(/[\r\n]/g, " ");
-  const chave = `${origem}|${texto}`;
+  const origemSegura = String(origem).slice(0, 80).replace(/[\r\n]/g, " ");
+  const textoSeguro = String(texto).slice(0, 500).replace(/[\r\n]/g, " ");
+  const chave = `${origemSegura}|${textoSeguro}`;
   if (vistos.has(chave)) return;
   vistos.add(chave);
-  achados.push({ origem, texto });
+  achados.push({ origem: origemSegura, texto: textoSeguro });
 }
 
 let chrome = null;
