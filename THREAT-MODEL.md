@@ -59,3 +59,17 @@ Seção 1 (todos os projetos): A1 Gitleaks, A2 auditoria, A3 Semgrep/CodeQL, A4 
 | A10 Exceptional Conditions | Falha fechada: dado inválido é rejeitado, nunca executado; erro tratado sem vazar detalhe |
 
 **Regra de falha fechada:** erro em validação ou em leitura do `localStorage` resulta em valor seguro padrão — nunca em liberação ou execução.
+
+## Correções — auditoria 12/12, passadas 3/4 (frente 1, subconjunto B)
+
+- **Gap 2.2 (importante):** `scripts/serve.mjs` serve somente `dist/` e falha
+  fechado se ele não existir (antes caía para a raiz do repo e expunha
+  `/.git/config`, `/package.json`); valida o `Host` (só 127.0.0.1/localhost/
+  [::1] — corta DNS rebinding), nega dotfiles (exceto `.well-known/`),
+  confere o caminho resolvido dentro de `dist/` inclusive após symlink e
+  aceita só GET/HEAD.
+- **Gap 2.3 (melhoria):** `parseNumero` aceita milhar pt-BR (`1.234,56`);
+  `validarRespostas` tem teto de entradas processadas e de rejeitados;
+  `simularPreco(null)` vira erro de validação, não `TypeError`.
+- O gap 2.1 (CodeQL js/log-injection #10) já tinha sido corrigido na passada 2
+  desta auditoria — não foi refeito.

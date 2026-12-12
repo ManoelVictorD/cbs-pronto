@@ -35,7 +35,7 @@ Abra https://manoelvictord.github.io/cbs-pronto/ e responda ao checklist. Para r
 ```bash
 npm test        # 37 testes (node:test, sem dependências)
 npm run build   # gera dist/ (o que o GitHub Pages publica)
-npm start       # serve dist/ em http://127.0.0.1:4173/
+npm start       # serve dist/ em http://127.0.0.1:4173/ (rode o build antes; sem dist/ ele não sobe)
 node scripts/console-check.mjs   # console do navegador totalmente silencioso (A39)
 ```
 

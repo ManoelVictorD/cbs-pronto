@@ -1,15 +1,26 @@
 /**
  * serve.mjs — servidor estático mínimo (só para desenvolvimento local e
- * para o console-check). Serve dist/ (ou a raiz, se dist/ não existir)
- * em 127.0.0.1, sem log de dados e sem nada além de arquivos estáticos.
+ * para o console-check). Serve SOMENTE dist/ (o que o Pages publica) em
+ * 127.0.0.1. Auditoria 12/12 (passadas 3/4, gap 2.2): antes, sem dist/
+ * ele servia a raiz do repo (GET /.git/config e /package.json respondiam
+ * 200) e não validava o Host — um site com DNS rebinding para 127.0.0.1
+ * lia as respostas. Agora: sem dist/ ele falha fechado pedindo o build;
+ * Host fora de {127.0.0.1, localhost, [::1]} recebe 403; dotfiles são
+ * negados (exceto .well-known/security.txt); o caminho resolvido tem que
+ * ficar dentro de dist/ (inclusive após seguir symlink).
  */
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { join, extname } from "node:path";
+import { readFile, realpath } from "node:fs/promises";
+import { join, extname, resolve, sep } from "node:path";
 import { existsSync } from "node:fs";
 
 const RAIZ = new URL("..", import.meta.url).pathname;
-const BASE = existsSync(join(RAIZ, "dist", "index.html")) ? join(RAIZ, "dist") : RAIZ;
+const BASE = join(RAIZ, "dist");
+if (!existsSync(join(BASE, "index.html"))) {
+  console.error("dist/ não existe — rode `npm run build` antes de `npm start`.");
+  process.exit(1);
+}
+const BASE_REAL = await realpath(BASE);
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -19,20 +30,56 @@ const TIPOS = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
 };
+const HOSTS_OK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+function hostPermitido(host) {
+  if (typeof host !== "string" || host === "") return false;
+  // Remove a porta (mas preserva [::1] com porta: "[::1]:4173").
+  const semPorta = host.startsWith("[")
+    ? host.slice(0, host.indexOf("]") + 1)
+    : host.split(":")[0];
+  return HOSTS_OK.has(semPorta.toLowerCase());
+}
 
 const porta = Number(process.argv[2] || 4173);
 const servidor = createServer(async (req, res) => {
   try {
-    const caminho = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
-    if (caminho.includes("..")) {
-      res.writeHead(400);
-      res.end("bad request");
+    if (!hostPermitido(req.headers.host)) {
+      res.writeHead(403);
+      res.end("forbidden");
       return;
     }
-    const arquivo = join(BASE, caminho === "/" ? "index.html" : caminho);
-    const conteudo = await readFile(arquivo);
-    res.writeHead(200, { "content-type": TIPOS[extname(arquivo)] ?? "application/octet-stream" });
-    res.end(conteudo);
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405);
+      res.end("method not allowed");
+      return;
+    }
+    const caminho = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    const relativo = caminho === "/" ? "index.html" : caminho.replace(/^\/+/, "");
+    const segmentos = relativo.split("/");
+    const dotfile = segmentos.some(
+      (s, i) => s.startsWith(".") && !(i === 0 && s === ".well-known"),
+    );
+    if (dotfile || segmentos.includes("..")) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    const arquivo = resolve(BASE, relativo);
+    if (arquivo !== BASE && !arquivo.startsWith(BASE + sep)) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    const real = await realpath(arquivo);
+    if (real !== BASE_REAL && !real.startsWith(BASE_REAL + sep)) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    const conteudo = await readFile(real);
+    res.writeHead(200, { "content-type": TIPOS[extname(real)] ?? "application/octet-stream" });
+    res.end(req.method === "HEAD" ? undefined : conteudo);
   } catch {
     res.writeHead(404);
     res.end("not found");

@@ -25,7 +25,12 @@ function numeroValido(valor, { min, max }) {
   return typeof valor === "number" && Number.isFinite(valor) && valor >= min && valor <= max;
 }
 
-export function validarEntradas({ preco, pisCofins, icmsIss, cbs, ibs, reducaoFator, impostoSeletivo }) {
+export function validarEntradas(entrada) {
+  // Gap 2.3: null/não-objeto vira erro de validação, não TypeError.
+  if (entrada === null || typeof entrada !== "object") {
+    return ["preco", "pisCofins", "icmsIss", "cbs", "ibs", "impostoSeletivo", "reducaoFator"];
+  }
+  const { preco, pisCofins, icmsIss, cbs, ibs, reducaoFator, impostoSeletivo } = entrada;
   const erros = [];
   if (!numeroValido(preco, LIMITES.preco)) erros.push("preco");
   if (!numeroValido(pisCofins, LIMITES.percentual)) erros.push("pisCofins");
