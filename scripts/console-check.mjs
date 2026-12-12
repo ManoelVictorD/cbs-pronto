@@ -104,7 +104,12 @@ const vistos = new Set();
 // (string em array + segundo replace junto ao sink, #9) não foi aceita:
 // o CodeQL não carrega a sanitização através do array de strings.
 function registrar(origem, texto) {
-  texto = String(texto).replace(/[\r\n]/g, " ").slice(0, 500);
+  // Slice ANTES do replace: o CodeQL só reconhece o sanitizador quando o
+  // replace é a última operação sobre a string (#10, 12/12/2026 — com
+  // .slice() depois do replace o alerta reabriu). Origem também sanitizada:
+  // ela carrega tipo/level vindos da página.
+  origem = String(origem).slice(0, 80).replace(/[\r\n]/g, " ");
+  texto = String(texto).slice(0, 500).replace(/[\r\n]/g, " ");
   const chave = `${origem}|${texto}`;
   if (vistos.has(chave)) return;
   vistos.add(chave);
