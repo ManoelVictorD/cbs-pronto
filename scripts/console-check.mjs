@@ -244,7 +244,7 @@ if (achados.length > 0) {
   // NADA vai para arquivo: escrever o texto da página em
   // console-findings.json gerava CodeQL js/http-to-file-access #7 (11/12/2026).
   for (const a of achados.slice(0, 20)) {
-    console.error(`ACHADO: [${a.origem}] ${a.texto}`);
+    console.error(`ACHADO: [${String(a.origem).slice(0, 80).replace(/[\r\n]/g, " ")}] ${String(a.texto).slice(0, 500).replace(/[\r\n]/g, " ")}`);
   }
   if (achados.length > 20) {
     console.error(`... e mais ${achados.length - 20} achado(s)`);
