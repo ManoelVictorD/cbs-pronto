@@ -104,3 +104,6 @@ Arquitetura e decisões em `docs/architecture.md`. Teste adversário em `docs/TE
 ## Licença
 
 MIT — ver `LICENSE`.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
