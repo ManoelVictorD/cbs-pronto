@@ -415,3 +415,10 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
   .abas, .placar-acoes, .skip-link { display: none; }
   body { background: #fff; }
 }
+
+/* Personalidade onda 3 (16/12/2026): nota fiscal — direção própria, fora do esqueleto repetido. */
+body{background-image:linear-gradient(#1e40af14 1px,transparent 1px),linear-gradient(90deg,#1e40af14 1px,transparent 1px);background-size:40px 40px}
+h1,h2{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:4px}
+button,.botao{border-radius:4px}
+header{border-bottom:4px solid #1e40af}
