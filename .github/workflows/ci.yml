@@ -55,7 +55,7 @@ jobs:
           fi
 
       - name: Testes (node:test)
-        run: npm test
+        run: npm run test:coverage
 
       - name: Build (site estático)
         run: npm run build

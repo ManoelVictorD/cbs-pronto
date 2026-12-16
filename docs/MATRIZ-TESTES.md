@@ -50,3 +50,22 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 GAPs abertos nesta data: Mutação, Property-based, Snapshot, Dispositivo, Responsivo, Offline/PWA, i18n.
 
 Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A para GAP nomeado (dono Pôti, prazo 2026-12-21) por falta de artefato localizável: Performance, Pentest, Compatibilidade, Backup/restore. GAP não é conformidade.
+
+## Elevação onda 5 — piso A81–A90 (baseline v2.28, regra 46, 16/12/2026)
+
+Ferramenta real com comando que reprova, não menção. Ratchet medido:
+threshold no valor atual medido (piso inteiro) ou acima; meta de subida
+registrada (coverage linhas/funções ≥90, branches ≥85; mutação high=90),
+próxima subida na passada seguinte sem descer o já alcançado.
+
+| Camada | Ferramenta real + comando |
+|---|---|
+| Coverage threshold (A82) | node --experimental-test-coverage lines100/branches93/functions100 sobre src/lib/** (medido lines 100.00 branches 93.16 functions 100.00); roda no CI de push (`npm run test:coverage`) |
+| Mutação (A83) | Stryker src/lib/score.mjs (command runner), score medido 77.66, break=77 em stryker.conf.json; workflow agendado `elevacao.yml` |
+| Axe/a11y (A84) | AGUARDANDO pausa de design 16/12 10:26 — sem mudança de interface nesta passada; dono Pôti, retomar na liberação |
+| Regressão visual (A85) | AGUARDANDO pausa de design 16/12 10:26 — baseline não gerada nesta passada; dono Pôti, retomar na liberação |
+| Performance (A86) | AGUARDANDO pausa de design 16/12 10:26 (budget era medido no script de UI); dono Pôti, retomar na liberação |
+| Frescor (A87) | tests/frescor.test.mjs sobre src/data.js FONTES (norma/status + teto 365d) |
+| innerHTML (A88) | zero atribuições innerHTML em src (DOM/textContent ou framework) |
+| Monolito UI (A89) | nenhum arquivo de UI >800 linhas (conferido na onda 5) |
+| Snapshot local (A90) | trabalho a partir do HEAD remoto confirmado via API; push com parent = HEAD da hora; snapshot local sincronizado após o push |
