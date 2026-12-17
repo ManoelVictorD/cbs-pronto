@@ -422,3 +422,14 @@ h1,h2{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:-.02em}
 section,article,.card,.cartao{border-radius:4px}
 button,.botao{border-radius:4px}
 header{border-bottom:4px solid #1e40af}
+
+/* Estado carregando (A95): skeleton inicial sem layout shift, removido
+   pela inicialização; respeita prefers-reduced-motion. */
+.estado-carregando{display:flex;align-items:center;gap:.75rem;padding:1rem;font:inherit}
+.estado-carregando__skeleton{display:inline-block;width:7rem;height:1rem;border-radius:.35rem;background:currentColor;opacity:.18;animation:estado-carregando-pulso 1.2s ease-in-out infinite}
+@keyframes estado-carregando-pulso{50%{opacity:.38}}
+@media (prefers-reduced-motion:reduce){.estado-carregando__skeleton{animation:none}}
+
+/* QA visual 17/12 (mobile 390): selo de prazo quebra dentro do card,
+   nunca estoura a largura da tela. */
+.item-prazo{white-space:normal;overflow-wrap:anywhere;max-width:100%}
