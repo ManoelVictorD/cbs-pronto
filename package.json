@@ -14,7 +14,10 @@
     "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-lines=100 --test-coverage-branches=93 --test-coverage-functions=100 --test tests/*.test.mjs",
     "test:mutation": "stryker run",
     "test:visual-qa": "node scripts/visual-qa.mjs",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs",
+    "lint": "node scripts/lint-real.mjs"
   },
   "type": "module",
   "version": "1.0.0",

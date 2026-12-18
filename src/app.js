@@ -10,6 +10,7 @@ import { faixaDaNota, notaArea, notaGeral, resumoRespostas } from "./lib/score.m
 import { gerarPlano, resumoPlano } from "./lib/plan.mjs";
 import { margemSePrecoFixo, simularPreco } from "./lib/simulator.mjs";
 import { dataValida, parseNumero, sanitizarTexto, validarRespostas } from "./lib/validate.mjs";
+import { cifrarTexto, decifrarTexto, ehCifrado } from "./lib/cofre.mjs";
 
 const CHAVE_RESPOSTAS = "cbs-pronto:respostas:v1";
 const CHAVE_EMPRESA = "cbs-pronto:empresa:v1";
@@ -56,12 +57,12 @@ function carregarRespostas() {
 let respostas = carregarRespostas();
 
 function salvarRespostas() {
-  try {
-    localStorage.setItem(CHAVE_RESPOSTAS, JSON.stringify(respostas));
-  } catch {
-    // armazenamento indisponível (modo privado, cota): o app continua
-    // funcionando na sessão; nada é enviado a lugar nenhum.
-  }
+  // Cofre (ESP-13): só texto cifrado AES-GCM vai ao localStorage.
+  // Armazenamento indisponível (modo privado, cota): o app continua
+  // funcionando na sessão; nada é enviado a lugar nenhum.
+  void cifrarTexto(JSON.stringify(respostas), "cofre-cbs-pronto").then((cifrado) => {
+    try { localStorage.setItem(CHAVE_RESPOSTAS, cifrado); } catch { /* idem */ }
+  });
 }
 
 /* ---------- abas ---------- */
@@ -96,11 +97,9 @@ try {
 }
 inputEmpresa.addEventListener("input", () => {
   const limpo = sanitizarTexto(inputEmpresa.value);
-  try {
-    localStorage.setItem(CHAVE_EMPRESA, limpo);
-  } catch {
-    // ver comentário em salvarRespostas
-  }
+  void cifrarTexto(limpo, "cofre-cbs-pronto").then((cifrado) => {
+    try { localStorage.setItem(CHAVE_EMPRESA, cifrado); } catch { /* idem */ }
+  });
 });
 
 /* ---------- diagnóstico ---------- */
@@ -388,3 +387,22 @@ renderizarDiagnostico();
 // Estado carregando (A95): inicialização concluída — remove o skeleton
 // inicial do HTML (sem ele, a tela nunca fica presa em "Carregando…").
 document.querySelector('[data-estado="carregando"]')?.remove();
+
+// Cofre (ESP-13): respostas/empresa cifrados carregam async; legado migra.
+void (async () => {
+  try {
+    const bruto = localStorage.getItem(CHAVE_RESPOSTAS);
+    if (bruto && ehCifrado(bruto)) {
+      const claro = await decifrarTexto(bruto, "cofre-cbs-pronto");
+      if (claro) {
+        respostas = validarRespostas(JSON.parse(claro), ITENS.map((i) => i.id)).respostas;
+        renderizarDiagnostico();
+      }
+    } else if (bruto) salvarRespostas();
+    const empresa = localStorage.getItem(CHAVE_EMPRESA);
+    if (empresa && ehCifrado(empresa)) {
+      const claro = await decifrarTexto(empresa, "cofre-cbs-pronto");
+      if (claro !== null) inputEmpresa.value = claro;
+    }
+  } catch { /* segue com o estado em memória */ }
+})();
