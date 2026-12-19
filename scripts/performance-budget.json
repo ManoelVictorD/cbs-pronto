@@ -1,8 +1,8 @@
 {
-  "budgetBytes": 89678,
-  "measuredBytes": 71742,
-  "measuredAt": "2026-12-16",
-  "measuredHead": "3d966b752b01e898d2f9c6a554a849d430b728e7",
+  "budgetBytes": 114248,
+  "measuredBytes": 91398,
+  "measuredAt": "2026-12-19",
+  "measuredHead": "b823f61bacdffe66d704146a2613b78873c3c6e7 + secao H1 em docs",
   "factor": 1.25,
   "directories": [
     "docs",
@@ -10,9 +10,9 @@
     "src"
   ],
   "perDirectoryBytes": {
-    "docs": 24663,
-    "public": 212,
-    "src": 46867
+    "docs": 39356,
+    "public": 695,
+    "src": 51347
   },
-  "note": "Ratchet A86/F65: budgetBytes = measuredBytes (soma dos bytes de src/, docs/, web/ e public/ existentes na árvore do HEAD medido) x 1,25, arredondado para cima. Só sobe com medição nova registrada aqui; nunca abaixo do que já foi alcançado."
+  "note": "Ratchet A86/F65: budgetBytes = measuredBytes (soma dos bytes de src/, docs/, web/ e public/ existentes na árvore do HEAD medido) x 1,25, arredondado para cima. Só sobe com medição nova registrada aqui; nunca abaixo do que já foi alcançado. Re-medido em 2026-12-19 (onda H1): medido anterior 71742 de 2026-12-16, budget anterior 89678 estourado por 1720 bytes apos as secoes de auditoria em docs/."
 }

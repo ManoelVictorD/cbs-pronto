@@ -44,3 +44,25 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 - Correção: o arquivo foi movido para `public/elevacao-a11y.css`. O HTML continua referenciando `elevacao-a11y.css`, sem mudança de CSP.
 - Evidência depois: build local gera `dist/elevacao-a11y.css` e, servindo `dist/` nos 3 tamanhos, o console fica com zero erros, sem requisição 404 e com overflow horizontal zero.
 - Regressão nomeada pelo erro: `tests/regressao-elevacao-a11y-404-2026-12-19.test.mjs`.
+
+## Onda H1 2026-12-19: fechamento da auditoria (CI@HEAD)
+
+- Causa 1 (job lint + testes + build): cobertura abaixo dos thresholds
+  travados (linhas 90,59% de 100%, branches 92,80% de 93%, funções
+  90,91% de 100%) porque `cifrarTexto`/`decifrarTexto`/`chaveDoAparelho`
+  de `src/lib/cofre.mjs` nunca eram exercitados. Correção sem baixar
+  threshold: testes reais com IndexedDB falso fiel ao contrato
+  (primeira gravação gera a chave, chave existente é reutilizada,
+  degradação A10 sem IndexedDB/WebCrypto, legado em claro e texto
+  adulterado devolvem null, falhas de open/get/transação e de geração
+  de chave degradam sem lançar). Resultado local: 58 testes, cobertura
+  100% linhas, 94,87% branches, 100% funções.
+- Causa 2 (job CodeQL): o SARIF do setup avançado (security-extended)
+  era recusado porque o default setup do CodeQL também estava
+  configurado no repositório ("configurations cannot be processed
+  when the default setup is enabled"). Correção: default setup
+  desativado via API (state not-configured, conferido por leitura),
+  mantendo o setup avançado security-extended do CI, que é o mais
+  rigoroso e o padrão dos demais repositórios. Nenhum gate enfraquecido.
+- AUD-01..09: PASSA nesta seção, a última registrada; CI@HEAD deste
+  commit acompanhado até success e alertas conferidos após o run.

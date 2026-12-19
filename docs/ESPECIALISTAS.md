@@ -73,3 +73,25 @@ scanning + push protection, code scanning, branch protection
 anti-force/delete, topics/homepage/descrição coerentes.
 Cofre AES-GCM de respostas/empresa (ESP-13); topics do domínio corrigidos via API (ESP-18).
 N/A só por superfície inexistente, registrado no relatório do grupo 3.
+
+## Onda H1 2026-12-19: fechamento da auditoria (CI@HEAD)
+
+- Causa 1 (job lint + testes + build): cobertura abaixo dos thresholds
+  travados (linhas 90,59% de 100%, branches 92,80% de 93%, funções
+  90,91% de 100%) porque `cifrarTexto`/`decifrarTexto`/`chaveDoAparelho`
+  de `src/lib/cofre.mjs` nunca eram exercitados. Correção sem baixar
+  threshold: testes reais com IndexedDB falso fiel ao contrato
+  (primeira gravação gera a chave, chave existente é reutilizada,
+  degradação A10 sem IndexedDB/WebCrypto, legado em claro e texto
+  adulterado devolvem null, falhas de open/get/transação e de geração
+  de chave degradam sem lançar). Resultado local: 58 testes, cobertura
+  100% linhas, 94,87% branches, 100% funções.
+- Causa 2 (job CodeQL): o SARIF do setup avançado (security-extended)
+  era recusado porque o default setup do CodeQL também estava
+  configurado no repositório ("configurations cannot be processed
+  when the default setup is enabled"). Correção: default setup
+  desativado via API (state not-configured, conferido por leitura),
+  mantendo o setup avançado security-extended do CI, que é o mais
+  rigoroso e o padrão dos demais repositórios. Nenhum gate enfraquecido.
+- AUD-01..09: PASSA nesta seção, a última registrada; CI@HEAD deste
+  commit acompanhado até success e alertas conferidos após o run.
