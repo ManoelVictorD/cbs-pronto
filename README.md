@@ -6,6 +6,10 @@ Diagnóstico gratuito de prontidão para a reforma tributária do consumo: check
 
 **Ao vivo:** https://manoelvictord.github.io/cbs-pronto/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-regression/baseline-desktop.png)
+
 ## O problema
 
 - Em 01/01/2027 a CBS passa a ser cobrada de verdade e o PIS e a Cofins são extintos (Lei Complementar 214/2025). 2026 foi só o ano de teste (CBS 0,9% / IBS 0,1%, sem recolhimento).
