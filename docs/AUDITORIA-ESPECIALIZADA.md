@@ -64,5 +64,11 @@ parecidos e diferenciação em `docs/DESIGN.md`.
   desativado via API (state not-configured, conferido por leitura),
   mantendo o setup avançado security-extended do CI, que é o mais
   rigoroso e o padrão dos demais repositórios. Nenhum gate enfraquecido.
+- Causa 3 (alerta novo ao processar o SARIF avançado pela primeira
+  vez): js/file-system-race em `scripts/format-check.mjs` (stat por
+  caminho seguido de leitura por caminho). Correção no padrão já
+  provado nos demais repositórios: listagem com Dirent, symlink não
+  seguido, abertura única com O_NOFOLLOW e leitura pelo descritor
+  conferido com fstatSync. Sem supressão.
 - AUD-01..09: PASSA nesta seção, a última registrada; CI@HEAD deste
   commit acompanhado até success e alertas conferidos após o run.
