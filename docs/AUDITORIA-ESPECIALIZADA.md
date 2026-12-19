@@ -36,3 +36,11 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (nota fiscal) na folha de contato 02; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 113 elementos interativos, foco de teclado em INPUT:, overflow 0px, erros de console 0; tablet: HTTP 200, 113 elementos interativos, foco de teclado em INPUT:, overflow 0px, erros de console 0; mobile: HTTP 200, 113 elementos interativos, foco de teclado em INPUT:, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Correção 2026-12-19 (AUD-05)
+
+- HEAD base auditado: `e960d21adec2d7e499447de9b94460fd37566f95`.
+- Erro: `elevacao-a11y.css` respondia 404 ao vivo nos 3 tamanhos, com erro de console. O arquivo estava na raiz do repo e o Pages publica `dist/`, gerado por `scripts/build.mjs`, que copia `public/` para a raiz do artefato.
+- Correção: o arquivo foi movido para `public/elevacao-a11y.css`. O HTML continua referenciando `elevacao-a11y.css`, sem mudança de CSP.
+- Evidência depois: build local gera `dist/elevacao-a11y.css` e, servindo `dist/` nos 3 tamanhos, o console fica com zero erros, sem requisição 404 e com overflow horizontal zero.
+- Regressão nomeada pelo erro: `tests/regressao-elevacao-a11y-404-2026-12-19.test.mjs`.
