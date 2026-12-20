@@ -3,7 +3,7 @@
 // baselines PNG versionadas e screenshot QA nos 3 viewports
 // desktop 1440x900, tablet 768x1024 e mobile 390x844, console silencioso
 // (escuta console + pageerror e reprova qualquer mensagem), overflow
-// horizontal zero e estado carregando presente no HTML inicial e removido
+// horizontal zero e estado inicial pre-renderizado no HTML (CLS AUD-04)
 // após a inicialização. Baselines em tests/visual-regression/; atualizar só
 // com revisão visual registrada: node scripts/visual-qa.mjs --update-baseline
 import { execSync } from "node:child_process";
@@ -90,13 +90,14 @@ const browser = await chromium.launch({
 let falhas = 0;
 const maxDiffRatio = cfg.maxDiffRatio ?? 0.02;
 try {
-  // Estado carregando: presente no HTML servido antes do JS rodar.
+  // Estado inicial pré-renderizado (CLS AUD-04, 20/12/2026): sem
+  // skeleton que desloca ao sair; diagnóstico já no HTML servido.
   const htmlInicial = readFileSync(join(dir, entry), "utf8"); // arquivo local, sem requisição de rede com dado de arquivo
-  if (!htmlInicial.includes('data-estado="carregando"')) {
-    console.error("estados-ui: HTML inicial sem estado carregando (data-estado)");
+  if (htmlInicial.includes('data-estado="carregando"') || !htmlInicial.includes('class="item"')) {
+    console.error("estados-ui: HTML inicial sem diagnóstico pré-renderizado ou com skeleton (CLS AUD-04)");
     falhas += 1;
   } else {
-    console.log("estados-ui: estado carregando presente no HTML inicial");
+    console.log("estados-ui: diagnóstico pré-renderizado no HTML inicial, sem skeleton");
   }
   for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, reducedMotion: "reduce", bypassCSP: true });
