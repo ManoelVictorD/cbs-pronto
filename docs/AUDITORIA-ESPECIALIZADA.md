@@ -72,3 +72,27 @@ parecidos e diferenciação em `docs/DESIGN.md`.
   conferido com fstatSync. Sem supressão.
 - AUD-01..09: PASSA nesta seção, a última registrada; CI@HEAD deste
   commit acompanhado até success e alertas conferidos após o run.
+
+## Auditoria especializada — confirmação CLS AUD-04 — 20/12/2026
+
+AUD-04 NÃO PASSA → corrigido na mesma passada. Confirmação servindo
+local sem interceptação (build `dist/` em 127.0.0.1, Playwright/
+Chromium headless, 3 repetições por viewport): desktop 1440×900 CLS
+0,532 e mobile 390×844 CLS 0,023, deslocando painel ativo, cartão da
+empresa e abas. Causa raiz: o checklist (`#areas`, 0 → 6.244 px no
+desktop), calendário, fontes e opções do simulador só eram montados
+pelo módulo JS deferido após a primeira pintura, e o skeleton
+"Carregando…" era removido na inicialização, empurrando o conteúdo
+visível nos dois sentidos. Correção na causa: estado inicial
+pré-renderizado no `index.html` (23 itens do diagnóstico, placar,
+contagem, calendário, fontes e opções), skeleton inicial removido,
+JS substituindo com `replaceChildren()`/`textContent = ""` sem
+duplicar, faixa inicial e largura da contagem reservadas em CSS (a
+CSP `style-src 'self'` bloqueia `style` inline). Regressão nomeada
+em `tests/estados-ui.test.mjs` ("CLS AUD-04: diagnóstico
+pré-renderizado no HTML"). Re-verificação local sem interceptação
+sobre o `dist/` reconstruído: CLS 0,000 desktop e 0,000 mobile nas
+3 repetições, console zero, suíte 58/58, lint e format-check
+verdes, build validado. AUD-04 PASSA após correção; demais
+auditores sem alteração nesta frente (disciplinas A98–A106
+mantidas). A URL do canário A49 nunca foi acessada.

@@ -96,6 +96,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   text-align: center;
 }
 .contagem-numero {
+  min-width: 2ch; /* largura reservada p/ contagem (CLS AUD-04) */
   font-family: Georgia, serif;
   font-size: 3rem;
   font-weight: bold;
@@ -178,7 +179,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
   margin: 0.75rem 0 0;
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
-  background: var(--dourado-claro);
+  background: #fee2e2; /* faixa inicial crítica pré-renderizada (CLS AUD-04); JS recalcula */
   color: var(--bordo);
   font-weight: 700;
 }

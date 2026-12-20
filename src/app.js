@@ -293,6 +293,7 @@ $("#btn-imprimir").addEventListener("click", () => window.print());
 /* ---------- simulador ---------- */
 
 const selectReducao = $("#sim-reducao");
+selectReducao.replaceChildren(); // estado inicial pré-renderizado (CLS AUD-04)
 for (const reducao of SIMULADOR.reducoes) {
   const opcao = document.createElement("option");
   opcao.value = String(reducao.fator);
@@ -343,6 +344,7 @@ $("#form-simulador").addEventListener("submit", (evento) => {
 
 {
   const lista = $("#calendario-lista");
+  lista.replaceChildren();
   for (const marco of MARCOS) {
     const li = document.createElement("li");
     const tempo = document.createElement("time");
@@ -368,6 +370,7 @@ $("#form-simulador").addEventListener("submit", (evento) => {
 
 {
   const lista = $("#fontes-lista");
+  lista.replaceChildren();
   for (const fonte of Object.values(FONTES)) {
     const li = document.createElement("li");
     const h3 = document.createElement("h3");
@@ -384,9 +387,8 @@ $("#form-simulador").addEventListener("submit", (evento) => {
 
 renderizarDiagnostico();
 
-// Estado carregando (A95): inicialização concluída — remove o skeleton
-// inicial do HTML (sem ele, a tela nunca fica presa em "Carregando…").
-document.querySelector('[data-estado="carregando"]')?.remove();
+// Sem skeleton inicial (CLS AUD-04, 20/12/2026): o estado inicial já
+// vem pré-renderizado no HTML e a inicialização só o substitui.
 
 // Cofre (ESP-13): respostas/empresa cifrados carregam async; legado migra.
 void (async () => {
