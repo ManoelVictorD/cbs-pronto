@@ -28,19 +28,40 @@ Todo incidente vira entrada no CHANGELOG e, se mudar um controle, atualização 
 
 ## Comando de incidente (ESP-10, 2026-12-25)
 
-Referencia: Google SRE Workbook, gestao de incidente com papeis nomeados.
-Cenario deste projeto: regra fiscal ou prazo errado no diagnostico de prontidao, site adulterado ou dependencia comprometida.
+O CBS Pronto responde se a empresa está pronta para a CBS cobrada a
+partir de 01/01/2027: 23 itens em cinco áreas, nota de prontidão de 0 a
+100 com pesos, plano de ação com prazos e responsáveis, calendário da
+transição e simulador de impacto no preço. As respostas e o nome da
+empresa ficam no `localStorage` do navegador, sem servidor nem conta.
+Incidente é regra fiscal, prazo ou peso errado empurrando a empresa para
+uma nota falsa de prontidão. Papéis nomeados seguem o Google SRE
+Workbook.
 
-- **Comandante do incidente:** Manoel Victor Duarte, mantenedor. Decide
-  conter, reverter ou despublicar, e declara o fim do incidente. Se ele
-  estiver indisponivel, ninguem publica correcao em nome do projeto: o
-  estado seguro e conter e aguardar, nunca improvisar publicacao.
-- **Operacoes:** quem executa a contencao e a correcao, hoje o proprio
-  mantenedor com apoio da Poti. Registra cada acao com horario e HEAD.
-- **Comunicacao:** quem avisa quem reportou e, se houver dado de terceiro
-  envolvido, prepara a comunicacao devida. Hoje o mantenedor, pelo canal
-  do `SECURITY.md`, sem prometer prazo que nao possa cumprir.
-- **Documento vivo do estado:** uma unica nota do incidente com sintoma,
-  alcance, decisoes, horarios e HEAD afetado e corrigido, atualizada a
-  cada mudanca de estado ate o encerramento. Sem documento vivo, o
-  incidente nao esta sob comando.
+Declara-se o incidente quando a soma dos pesos das áreas deixar de ser
+100, quando item marcado como não se aplica entrar na conta, quando a
+nota mudar sem mudança de resposta, quando prazo do calendário divergir
+da fonte citada ao lado da regra, ou quando a página publicada divergir
+do repositório. Relato entra pelo reporte privado de vulnerabilidades do
+GitHub ou pelo contato em `.well-known/security.txt`, com primeiro
+retorno em até três dias úteis e correção crítica em até 24 horas após
+a confirmação.
+
+Quem comanda é Manoel Victor Duarte: decide corrigir a regra, reverter a
+publicação no Pages ou tirar o diagnóstico do ar, e declara o fim.
+Operações fica com o mantenedor apoiado pela Pôti, reproduzindo a nota
+errada com um conjunto fixo de respostas, corrigindo peso, prazo ou
+fonte na origem e conferindo o simulador de preço com o mesmo caso.
+Comunicação é do mantenedor, publicando nota de correção que diga qual
+área e qual prazo estavam errados e pedindo que diagnósticos feitos na
+janela afetada sejam refeitos, sem pedir que ninguém apague as respostas
+guardadas no próprio navegador.
+
+A volta ao estado bom prova-se com o conjunto fixo de respostas gerando
+a nota esperada área por área, pesos somando 100, calendário conferido
+contra as fontes citadas e página lida ao vivo como visitante. Enquanto
+isso não fecha, o diagnóstico não é apresentado como confiável.
+
+Documento vivo do estado: nota única com item, área e regra afetados,
+nota errada e nota certa do caso fixo, horários, HEAD suspeito e
+corrigido, decisão do comandante e a leitura ao vivo de conferência,
+atualizada a cada mudança até o encerramento.
