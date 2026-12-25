@@ -55,7 +55,7 @@ export function notaGeral(respostas) {
 /** Faixa de prontidão da nota (0–100). */
 export function faixaDaNota(nota) {
   if (typeof nota !== "number" || !Number.isFinite(nota) || nota < 0 || nota > 100) {
-    throw new Error("Nota fora do intervalo 0–100");
+    throw new Error("Nota fora do intervalo 0 a 100");
   }
   const faixa = FAIXAS.find((f) => nota >= f.min && nota <= f.max);
   if (!faixa) throw new Error("Nenhuma faixa para a nota");

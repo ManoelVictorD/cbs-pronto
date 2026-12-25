@@ -106,7 +106,7 @@ inputEmpresa.addEventListener("input", () => {
 
 function rotuloFonte(chave) {
   const fonte = FONTES[chave];
-  return fonte ? `${fonte.norma} — ${fonte.status}` : chave;
+  return fonte ? `${fonte.norma}, ${fonte.status}` : chave;
 }
 
 function criarBotaoStatus(item, status, rotulo) {
@@ -125,7 +125,7 @@ function criarBotaoStatus(item, status, rotulo) {
 function renderizarDiagnostico() {
   const nota = notaGeral(respostas);
   const resumo = resumoRespostas(respostas);
-  $("#nota-numero").textContent = nota === null ? "—" : String(nota).replace(".", ",");
+  $("#nota-numero").textContent = nota === null ? "-" : String(nota).replace(".", ",");
   $("#barra-preenchimento").style.width = `${nota ?? 0}%`;
   const respondidos = resumo.feito + resumo.andamento + resumo.na;
   $("#placar-resumo").textContent =
@@ -148,7 +148,7 @@ function renderizarDiagnostico() {
     const cabecalho = document.createElement("div");
     cabecalho.className = "area-cabecalho";
     const titulo = document.createElement("h2");
-    titulo.textContent = `${area.nome} — peso ${area.peso}%`;
+    titulo.textContent = `${area.nome}, peso ${area.peso}%`;
     const notaEl = document.createElement("span");
     notaEl.className = "area-nota";
     const notaAreaValor = notaArea(area.id, respostas);
@@ -230,8 +230,8 @@ function renderizarPlano() {
   }
   $("#plano-resumo").textContent =
     `${resumo.total} ${resumo.total === 1 ? "item" : "itens"} no plano` +
-    (resumo.vencidos > 0 ? ` — ${resumo.vencidos} com prazo vencido` : "") +
-    ` — próximo prazo: ${formatarData(resumo.proximoPrazo)}.`;
+    (resumo.vencidos > 0 ? `, ${resumo.vencidos} com prazo vencido` : "") +
+    `, próximo prazo: ${formatarData(resumo.proximoPrazo)}.`;
   for (const item of plano) {
     const li = document.createElement("li");
     if (item.vencido) li.classList.add("vencido");
@@ -240,7 +240,7 @@ function renderizarPlano() {
     const meta = document.createElement("p");
     meta.className = "plano-meta";
     meta.textContent =
-      `Prazo: ${formatarData(item.prazo)}${item.vencido ? ` — vencido há ${-item.diasParaPrazo} ${-item.diasParaPrazo === 1 ? "dia" : "dias"}` : ` — faltam ${item.diasParaPrazo} ${item.diasParaPrazo === 1 ? "dia" : "dias"}`} · ` +
+      `Prazo: ${formatarData(item.prazo)}${item.vencido ? `, vencido há ${-item.diasParaPrazo} ${-item.diasParaPrazo === 1 ? "dia" : "dias"}` : `, faltam ${item.diasParaPrazo} ${item.diasParaPrazo === 1 ? "dia" : "dias"}`} · ` +
       `Responsável sugerido: ${item.responsavel} · Status: ${item.status === "andamento" ? "em andamento" : "não iniciado"}`;
     const desc = document.createElement("p");
     desc.textContent = item.descricao;
@@ -257,7 +257,7 @@ $("#btn-exportar").addEventListener("click", () => {
   const nota = notaGeral(respostas);
   const empresa = sanitizarTexto(inputEmpresa.value);
   const linhas = [
-    "CBS PRONTO — PLANO DE AÇÃO CBS/IBS",
+    "CBS PRONTO, PLANO DE AÇÃO CBS/IBS",
     empresa ? `Empresa: ${empresa}` : "Empresa: (não informada)",
     `Data: ${formatarData(hojeISO())}`,
     nota === null ? "Nota de prontidão: sem itens aplicáveis" : `Nota de prontidão: ${String(nota).replace(".", ",")} de 100 (${faixaDaNota(nota).rotulo})`,
@@ -276,7 +276,7 @@ $("#btn-exportar").addEventListener("click", () => {
       );
     });
   }
-  linhas.push("Gerado por CBS Pronto (https://github.com/ManoelVictorD/cbs-pronto). Não é consultoria tributária — leve o plano ao seu contador.");
+  linhas.push("Gerado por CBS Pronto (https://github.com/ManoelVictorD/cbs-pronto). Não é consultoria tributária, leve o plano ao seu contador.");
   const blob = new Blob([linhas.join("\n")], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -333,7 +333,7 @@ $("#form-simulador").addEventListener("submit", (evento) => {
     resultado.variacao > 0.05
       ? `Para manter a mesma base líquida, o preço precisa subir ${String(resultado.variacao).replace(".", ",")}%.`
       : resultado.variacao < -0.05
-        ? `Com a carga nova menor, dá para baixar o preço ${String(Math.abs(resultado.variacao)).replace(".", ",")}% mantendo a mesma base líquida — ou manter o preço e ganhar margem.`
+        ? `Com a carga nova menor, dá para baixar o preço ${String(Math.abs(resultado.variacao)).replace(".", ",")}% mantendo a mesma base líquida, ou manter o preço e ganhar margem.`
         : "A carga nova é praticamente igual à atual: o preço pode ficar onde está.";
   $("#res-base-fixa").textContent = formatarMoeda(margem.baseLiquidaNova);
   $("#res-perda").textContent = formatarMoeda(margem.perdaDeBase);
