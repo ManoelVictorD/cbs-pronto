@@ -79,6 +79,7 @@ $$(".aba").forEach((botao) => {
       painel.classList.toggle("ativo", mostrar);
       painel.hidden = !mostrar;
     });
+    document.title = `${botao.textContent.trim()} | CBS Pronto`;
     if (botao.dataset.aba === "plano") renderizarPlano();
   });
 });

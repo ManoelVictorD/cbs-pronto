@@ -142,3 +142,17 @@ superficie inexistente nomeada, nunca por improbabilidade.
 | CSP da pagina (`index.html`) | `default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'` | diagnostico nao chama rede |
 | Estado local | respostas guardadas no navegador com caminho de apagar e exportar na interface | dado da empresa fica no aparelho |
 | Regra marcada a verificar | item fiscal pendente aparece como a verificar, nunca como certo | incerteza declarada por padrao |
+
+## ESP-15 a ESP-21 em 2026-12-27
+
+Revisao das sete praticas no diagnostico de prontidao para a CBS e o
+IBS. Nao ha imagem de conteudo nas abas, portanto srcset fica sem objeto
+(ESP-15 N/A). Cada aba, diagnostico, plano, simulador, calendario e
+fontes, passou a atualizar o titulo da pagina ao ser aberta (ESP-16). A
+varredura de capturas vazias nao encontrou bloco sem justificativa,
+inclusive nos scripts de console e de qualidade visual (ESP-17). Nasceu
+o .env.example com navegadores de verificacao e raiz do kit externo
+(ESP-18). A revisao de dependencias do pull request foi lida no workflow
+e reprova severidade alta (ESP-19). O SLO define chamado humano quando
+a nota de prontidao sai inflada (ESP-20). A pontuacao e soma ponderada
+declarada, sem aprendizado de maquina (ESP-21 N/A).
